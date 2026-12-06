@@ -2,6 +2,10 @@
 
 **Local-first reversible PII & secret firewall for AI prompts**
 
+**Live demo:** https://yamatro.github.io/promptveil/
+
+Try it in 15 seconds: open the demo, click a sample, review the masked output, then "Simulate LLM Reply" → "Restore originals".
+
 PromptVeil masks sensitive details in emails, notes, logs, and code before you share them with a cloud AI assistant. Review what was detected, choose what to mask, and copy the sanitized prompt. Paste the AI's reply back into PromptVeil to restore the original values wherever the reply uses their placeholders.
 
 ## Architecture
@@ -12,7 +16,13 @@ PromptVeil masks sensitive details in emails, notes, logs, and code before you s
 
 ## Screenshots
 
-_Screenshots to be added._
+![Masked sample prompt with placeholders](docs/screenshots/masked-sample.png)
+![Privacy Risk Score dropping after masking](docs/screenshots/risk-score.png)
+![Restored LLM reply with original values](docs/screenshots/restore.png)
+
+## Verify zero network leakage
+
+Open the demo, open DevTools → Network, then type or load a sample and restore a reply. With Layer 1 only, no request carrying prompt text is sent: detection, masking, and restore all run in the browser. (Layer 2 is opt-in and only fetches model and runtime assets when you enable it.)
 
 ## Run locally
 
