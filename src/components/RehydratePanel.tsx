@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { rehydrate, type Vault } from '../engine/vault'
+import { copyText } from '../utils/clipboard'
 
 interface Props {
   canSimulate: boolean
@@ -10,10 +11,39 @@ interface Props {
 export function RehydratePanel({ canSimulate, onSimulate, vault }: Props) {
   const [reply, setReply] = useState('')
   const [restored, setRestored] = useState<ReturnType<typeof rehydrate>>()
+  const [copyStatus, setCopyStatus] = useState('')
+  const timer = useRef<number | undefined>(undefined)
+  const copyRequest = useRef(0)
+  const restoredText = restored?.text
+
+  useEffect(() => {
+    setCopyStatus('')
+    return () => {
+      copyRequest.current += 1
+      window.clearTimeout(timer.current)
+    }
+  }, [restoredText])
 
   function updateReply(value: string) {
     setReply(value)
     setRestored(undefined)
+  }
+
+  async function copy() {
+    if (!restoredText) return
+
+    const request = ++copyRequest.current
+    window.clearTimeout(timer.current)
+    let status = 'Copied'
+    try {
+      await copyText(restoredText)
+    } catch {
+      status = 'Select the text to copy it'
+    }
+    if (request !== copyRequest.current) return
+
+    setCopyStatus(status)
+    timer.current = window.setTimeout(() => setCopyStatus(''), 2200)
   }
 
   return (
@@ -53,11 +83,15 @@ export function RehydratePanel({ canSimulate, onSimulate, vault }: Props) {
         <button className="primary-button" type="button" disabled={!reply.trim()} onClick={() => setRestored(rehydrate(reply, vault))}>
           Restore originals
         </button>
+        <button className="secondary-button" type="button" disabled={!restoredText} onClick={() => void copy()}>
+          {copyStatus === 'Copied' ? 'Copied' : 'Copy restored reply'}
+        </button>
         <span className="restore-result" role="status">
           {restored && (restored.replacements === 0
             ? 'No matching placeholders in this session.'
             : `${restored.replacements} ${restored.replacements === 1 ? 'placeholder' : 'placeholders'} restored locally.`)}
         </span>
+        <span className="restore-result" role="status">{copyStatus}</span>
       </div>
     </section>
   )
